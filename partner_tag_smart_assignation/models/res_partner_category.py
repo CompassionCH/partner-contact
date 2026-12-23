@@ -60,12 +60,7 @@ class ResPartnerCategory(models.Model):
             self.update_partner_tags()
         return res
 
-    @api.constrains(
-        "tag_filter_condition_id",
-        "tag_filter_condition_id.model_id",
-        "tag_filter_condition_id.domain",
-        "tag_filter_partner_field",
-    )
+    @api.constrains("tag_filter_condition_id", "tag_filter_partner_field")
     def check_condition(self):
         for me in self.filtered("tag_filter_condition_id"):
             if me.tag_filter_condition_id.model_id != "res.partner":
