@@ -161,3 +161,19 @@ class TestSmartTagger(TransactionCase):
 
         # Check that the active tag is still active
         self.assertTrue(active_tag.active)
+
+    def test_filter_with_datetime(self):
+        """A domain filter can use datetime as in other Odoo domains."""
+        self.michel_fletcher.write({"name": "Michel Angelo"})
+        condition = self.create_condition()
+        condition.domain = (
+            '[["name", "=", "Michel Angelo"], ["create_date", "<=", '
+            "(datetime.datetime.now() + datetime.timedelta(days=1))"
+            '.strftime("%Y-%m-%d %H:%M:%S")]]'
+        )
+        smart_tag = self.create_tag()
+        smart_tag.tag_filter_condition_id = condition
+
+        smart_tag.update_partner_tags()
+
+        self.assertEqual(smart_tag.partner_ids, self.michel_fletcher)
